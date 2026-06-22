@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stationenlernen: Rauchen</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --red: #C62828;
+    --red-light: #FFEBEE;
+    --blue: #1565C0;
+    --blue-light: #E3F2FD;
+    --green: #2E7D32;
+    --green-light: #E8F5E9;
+    --orange: #E65100;
+    --orange-light: #FFF3E0;
+    --purple: #6A1B9A;
+    --purple-light: #F3E5F5;
+    --dark: #1a1a1a;
+    --gray: #666;
+    --light: #f5f5f5;
+    --white: #fff;
+    --radius: 16px;
+    --shadow: 0 2px 12px rgba(0,0,0,0.08);
+    --shadow-lg: 0 8px 32px rgba(0,0,0,0.12);
+  }
+
+  body {
+    font-family: 'Inter', -apple-system, sans-serif;
+    background: var(--light);
+    color: var(--dark);
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* ===== START SCREEN ===== */
+  .start-screen {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: linear-gradient(135deg, #fafafa 0%, #f0f0f0 100%);
+  }
+
+  .start-card {
+    background: var(--white);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-lg);
+    padding: 48px 40px;
+    max-width: 480px;
+    width: 100%;
+    text-align: center;
+  }
+
+  .start-card h1 { font-size: 28px; font-weight: 900; color: var(--red); margin-bottom: 4px; }
+  .start-card .subtitle { font-size: 14px; color: var(--gray); margin-bottom: 32px; font-weight: 500; }
+  .start-card .icon { font-size: 48px; margin-bottom: 16px; }
+
+  .form-group { text-align: left; margin-bottom: 16px; }
+  .form-group label { display: block; font-size: 13px; font-weight: 600; color: var(--gray); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .form-group input { width: 100%; padding: 12px 16px; border: 2px solid #e0e0e0; border-radius: 10px; font-size: 16px; font-family: inherit; transition: border-color 0.2s; }
+  .form-group input:focus { outline: none; border-color: var(--red); }
+
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 14px 32px; border: none; border-radius: 12px; font-size: 16px; font-weight: 700; font-family: inherit; cursor: pointer; transition: all 0.2s; text-decoration: none; }
+  .btn:active { transform: scale(0.97); }
+  .btn-red { background: var(--red); color: var(--white); }
+  .btn-red:hover { background: #B71C1C; }
+  .btn-start { width: 100%; margin-top: 24px; font-size: 18px; padding: 16px; }
+
+  /* ===== APP ===== */
+  .app { display: none; }
+  .app.active { display: block; }
+  .start-screen.hidden { display: none; }
+
+  .app-header { background: var(--white); border-bottom: 1px solid #e8e8e8; padding: 16px 24px; position: sticky; top: 0; z-index: 100; }
+  .header-inner { max-width: 800px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; }
+  .header-title { font-size: 18px; font-weight: 800; color: var(--red); }
+  .header-name { font-size: 14px; color: var(--gray); font-weight: 500; }
+
+  .progress-bar { max-width: 800px; margin: 0 auto; display: flex; gap: 4px; padding: 8px 0 0; }
+  .progress-dot { flex: 1; height: 4px; border-radius: 2px; background: #e0e0e0; transition: background 0.3s; }
+  .progress-dot.done-1 { background: var(--red); }
+  .progress-dot.done-2 { background: var(--blue); }
+  .progress-dot.done-3 { background: var(--green); }
+  .progress-dot.done-4 { background: var(--orange); }
+  .progress-dot.done-5 { background: var(--purple); }
+
+  /* ===== VIEWS ===== */
+  .view { display: none; padding: 24px; }
+  .view.active { display: block; }
+  .view-inner { max-width: 800px; margin: 0 auto; }
+
+  .laufzettel-header { text-align: center; margin-bottom: 32px; padding-top: 16px; }
+  .laufzettel-header h2 { font-size: 24px; font-weight: 800; }
+  .laufzettel-header p { color: var(--gray); font-size: 14px; margin-top: 4px; }
+
+  .station-cards { display: flex; flex-direction: column; gap: 12px; }
+
+  .station-card {
+    background: var(--white); border-radius: var(--radius); box-shadow: var(--shadow);
+    padding: 20px 24px; display: flex; align-items: center; gap: 16px;
+    cursor: pointer; transition: all 0.2s; border: 2px solid transparent;
+    text-decoration: none; color: inherit;
+  }
+  .station-card:hover { box-shadow: var(--shadow-lg); transform: translateY(-2px); }
+  .station-card.completed { border-color: #4CAF50; }
+
+  .station-number { width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 900; color: var(--white); flex-shrink: 0; }
+  .station-number.s1 { background: var(--red); }
+  .station-number.s2 { background: var(--blue); }
+  .station-number.s3 { background: var(--green); }
+  .station-number.s4 { background: var(--orange); }
+  .station-number.s5 { background: var(--purple); }
+
+  .station-info { flex: 1; }
+  .station-info h3 { font-size: 16px; font-weight: 700; }
+  .station-info p { font-size: 13px; color: var(--gray); margin-top: 2px; }
+
+  .station-status { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 18px; }
+  .station-status.pending { border: 2px solid #e0e0e0; }
+  .station-status.done { background: #4CAF50; color: var(--white); }
+
+  /* Abschluss */
+  .abschluss-card { background: var(--white); border-radius: var(--radius); box-shadow: var(--shadow); padding: 24px; margin-top: 24px; border: 2px solid #333; }
+  .abschluss-card h3 { font-size: 18px; font-weight: 800; margin-bottom: 12px; }
+
+  .export-section { margin-top: 32px; text-align: center; padding-bottom: 40px; }
+  .btn-export { background: #333; color: var(--white); padding: 14px 28px; }
+  .btn-export:hover { background: #111; }
+
+  .source-info { margin-top: 24px; padding: 16px 20px; background: var(--white); border-radius: 12px; border: 1px dashed #ccc; font-size: 12px; color: var(--gray); text-align: center; }
+
+  /* ===== STATION VIEW ===== */
+  .station-view { display: none; padding: 24px; }
+  .station-view.active { display: block; }
+  .station-view-inner { max-width: 800px; margin: 0 auto; }
+
+  .back-btn { display: inline-flex; align-items: center; gap: 6px; background: none; border: none; font-size: 15px; font-weight: 600; color: var(--gray); cursor: pointer; padding: 8px 0; margin-bottom: 16px; font-family: inherit; }
+  .back-btn:hover { color: var(--dark); }
+
+  /* Station Image */
+  .station-image {
+    width: 100%;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-lg);
+    margin-bottom: 24px;
+    display: block;
+  }
+
+  /* Question Section */
+  .question-section {
+    background: var(--white); border-radius: var(--radius); box-shadow: var(--shadow);
+    padding: 24px; border: 3px solid;
+  }
+  .question-section.s1 { border-color: var(--red); }
+  .question-section.s2 { border-color: var(--blue); }
+  .question-section.s3 { border-color: var(--green); }
+  .question-section.s4 { border-color: var(--orange); }
+  .question-section.s5 { border-color: var(--purple); }
+
+  .question-section h3 {
+    font-size: 18px; font-weight: 800; margin-bottom: 16px;
+    display: flex; align-items: center; gap: 10px;
+  }
+
+  .q-icon {
+    width: 32px; height: 32px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; font-weight: 800; color: var(--white); flex-shrink: 0;
+  }
+  .q-icon.s1 { background: var(--red); }
+  .q-icon.s2 { background: var(--blue); }
+  .q-icon.s3 { background: var(--green); }
+  .q-icon.s4 { background: var(--orange); }
+  .q-icon.s5 { background: var(--purple); }
+
+  .question-label { font-size: 14px; font-weight: 600; margin-bottom: 8px; color: #444; }
+
+  .question-input {
+    width: 100%; padding: 10px 14px; border: 2px solid #e8e8e8; border-radius: 10px;
+    font-size: 15px; font-family: inherit; margin-bottom: 12px; transition: border-color 0.2s;
+  }
+  .question-input:focus { outline: none; border-color: #999; }
+  textarea.question-input { resize: vertical; min-height: 70px; }
+
+  .table-input { width: 100%; border-collapse: separate; border-spacing: 0; margin-bottom: 12px; }
+  .table-input th { text-align: left; font-size: 13px; font-weight: 700; padding: 8px 12px; background: var(--red-light); color: var(--red); }
+  .table-input th:first-child { border-radius: 10px 0 0 0; }
+  .table-input th:last-child { border-radius: 0 10px 0 0; }
+  .table-input td { padding: 4px; border-bottom: 1px solid #f0f0f0; }
+  .table-input td:first-child { padding: 8px 12px; font-size: 14px; font-weight: 500; width: 160px; background: #fafafa; }
+  .table-input td input { width: 100%; padding: 8px 10px; border: 1px solid #e8e8e8; border-radius: 8px; font-size: 14px; font-family: inherit; }
+  .table-input td input:focus { outline: none; border-color: var(--red); }
+
+  .step-label { font-size: 13px; font-weight: 700; color: var(--gray); margin-bottom: 4px; }
+
+  .btn-done { width: 100%; margin-top: 16px; padding: 14px; font-size: 16px; }
+  .btn-done.s1 { background: var(--red); color: var(--white); }
+  .btn-done.s2 { background: var(--blue); color: var(--white); }
+  .btn-done.s3 { background: var(--green); color: var(--white); }
+  .btn-done.s4 { background: var(--orange); color: var(--white); }
+  .btn-done.s5 { background: var(--purple); color: var(--white); }
+  .btn-done:hover { opacity: 0.9; }
+
+  /* ===== PRINT ===== */
+  .print-view { display: none; }
+
+  @media print {
+    body { background: white; }
+    .app-header, .station-view, .export-section, .btn, .source-info { display: none !important; }
+    .print-view { display: block !important; padding: 20px; font-size: 13px; }
+    .print-view h1 { font-size: 22px; text-align: center; margin-bottom: 4px; }
+    .print-view .print-meta { text-align: center; margin-bottom: 20px; color: #666; }
+    .print-station { margin-bottom: 16px; page-break-inside: avoid; }
+    .print-station h3 { font-size: 14px; padding: 6px 10px; color: white; border-radius: 6px; margin-bottom: 8px; }
+    .print-station .answer { padding: 6px 10px; border: 1px solid #ddd; border-radius: 6px; margin-bottom: 4px; min-height: 24px; }
+    .print-station .answer-label { font-weight: 600; font-size: 12px; color: #666; }
+  }
+
+  /* ===== MOBILE ===== */
+  @media (max-width: 600px) {
+    .start-card { padding: 32px 24px; }
+    .start-card h1 { font-size: 22px; }
+    .header-inner { flex-wrap: wrap; gap: 4px; }
+    .question-section { padding: 20px 16px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== START SCREEN ===== -->
+<div class="start-screen" id="startScreen">
+  <div class="start-card">
+    <div class="icon">&#x1F6AD;</div>
+    <h1>Stationenlernen: Rauchen</h1>
+    <p class="subtitle">Natur und Technik, 7. Klasse</p>
+    <div class="form-group">
+      <label>Name</label>
+      <input type="text" id="inputName" placeholder="Dein Name" autocomplete="off">
+    </div>
+    <div class="form-group">
+      <label>Klasse</label>
+      <input type="text" id="inputKlasse" placeholder="z.B. 7aM" autocomplete="off">
+    </div>
+    <button class="btn btn-red btn-start" onclick="startApp()">Loslegen</button>
+  </div>
+</div>
+
+<!-- ===== MAIN APP ===== -->
+<div class="app" id="app">
+
+  <div class="app-header">
+    <div class="header-inner">
+      <span class="header-title">Stationenlernen: Rauchen</span>
+      <span class="header-name" id="headerName"></span>
+    </div>
+    <div class="progress-bar">
+      <div class="progress-dot" id="prog1"></div>
+      <div class="progress-dot" id="prog2"></div>
+      <div class="progress-dot" id="prog3"></div>
+      <div class="progress-dot" id="prog4"></div>
+      <div class="progress-dot" id="prog5"></div>
+    </div>
+  </div>
+
+  <!-- ===== LAUFZETTEL ===== -->
+  <div class="view active" id="viewLaufzettel">
+    <div class="view-inner">
+      <div class="laufzettel-header">
+        <h2>Dein Laufzettel</h2>
+        <p>Klicke auf eine Station, um die Infos zu lesen und die Aufgabe zu bearbeiten.</p>
+      </div>
+
+      <div class="station-cards">
+        <div class="station-card" id="card1" onclick="openStation(1)">
+          <div class="station-number s1">1</div>
+          <div class="station-info"><h3>Was rauchst du eigentlich mit?</h3><p>Inhaltsstoffe von Zigarettenrauch</p></div>
+          <div class="station-status pending" id="status1"></div>
+        </div>
+        <div class="station-card" id="card2" onclick="openStation(2)">
+          <div class="station-number s2">2</div>
+          <div class="station-info"><h3>So kapert Nikotin dein Gehirn</h3><p>Der Suchtkreislauf</p></div>
+          <div class="station-status pending" id="status2"></div>
+        </div>
+        <div class="station-card" id="card3" onclick="openStation(3)">
+          <div class="station-number s3">3</div>
+          <div class="station-info"><h3>Was passiert in deinem Korper?</h3><p>Rauchen schadigt jedes Organ</p></div>
+          <div class="station-status pending" id="status3"></div>
+        </div>
+        <div class="station-card" id="card4" onclick="openStation(4)">
+          <div class="station-number s4">4</div>
+          <div class="station-info"><h3>Shisha &amp; Vape: Alles easy?</h3><p>Mythen und Fakten</p></div>
+          <div class="station-status pending" id="status4"></div>
+        </div>
+        <div class="station-card" id="card5" onclick="openStation(5)">
+          <div class="station-number s5">5</div>
+          <div class="station-info"><h3>Rauchen in Zahlen</h3><p>Statistiken und Fakten</p></div>
+          <div class="station-status pending" id="status5"></div>
+        </div>
+      </div>
+
+      <div class="abschluss-card">
+        <h3>Abschluss</h3>
+        <p class="question-label">Was hat dich heute am meisten uberrascht?</p>
+        <textarea id="abschlussAnswer" class="question-input" placeholder="Schreib hier deine Antwort..." oninput="saveAll()"></textarea>
+      </div>
+
+      <div class="export-section">
+        <button class="btn btn-export" onclick="exportPrint()">Laufzettel drucken / als PDF speichern</button>
+      </div>
+
+      <div class="source-info">
+        Quelle: Tabakatlas Deutschland 2025, Deutsches Krebsforschungszentrum (DKFZ) und Deutsche Krebshilfe
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== STATION 1 ===== -->
+  <div class="station-view" id="station1">
+    <div class="station-view-inner">
+      <button class="back-btn" onclick="backToLaufzettel()">&larr; Zuruck zum Laufzettel</button>
+      <img src="img/station1.jpg" alt="Station 1: Was rauchst du eigentlich mit?" class="station-image">
+      <div class="question-section s1">
+        <h3><span class="q-icon s1">1</span> Deine Aufgabe</h3>
+        <p class="question-label">Ordne die Stoffe zu: Wo kommen sie sonst noch vor?</p>
+        <table class="table-input">
+          <tr><th>Stoff</th><th>Kommt auch vor in ...</th></tr>
+          <tr><td>Formaldehyd</td><td><input type="text" id="s1_formaldehyd" oninput="saveAll()"></td></tr>
+          <tr><td>Benzol</td><td><input type="text" id="s1_benzol" oninput="saveAll()"></td></tr>
+          <tr><td>Blausaure</td><td><input type="text" id="s1_blausaure" oninput="saveAll()"></td></tr>
+          <tr><td>Kohlenmonoxid</td><td><input type="text" id="s1_kohlenmonoxid" oninput="saveAll()"></td></tr>
+          <tr><td>Cadmium</td><td><input type="text" id="s1_cadmium" oninput="saveAll()"></td></tr>
+        </table>
+        <button class="btn btn-done s1" onclick="completeStation(1)">Station 1 abschliessen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== STATION 2 ===== -->
+  <div class="station-view" id="station2">
+    <div class="station-view-inner">
+      <button class="back-btn" onclick="backToLaufzettel()">&larr; Zuruck zum Laufzettel</button>
+      <img src="img/station2.jpg" alt="Station 2: So kapert Nikotin dein Gehirn" class="station-image">
+      <div class="question-section s2">
+        <h3><span class="q-icon s2">2</span> Deine Aufgabe</h3>
+        <p class="question-label">Erklare den Suchtkreislauf in drei Schritten mit eigenen Worten:</p>
+        <p class="step-label">1.</p>
+        <input type="text" class="question-input" id="s2_step1" placeholder="Erster Schritt..." oninput="saveAll()">
+        <p class="step-label">2.</p>
+        <input type="text" class="question-input" id="s2_step2" placeholder="Zweiter Schritt..." oninput="saveAll()">
+        <p class="step-label">3.</p>
+        <input type="text" class="question-input" id="s2_step3" placeholder="Dritter Schritt..." oninput="saveAll()">
+        <button class="btn btn-done s2" onclick="completeStation(2)">Station 2 abschliessen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== STATION 3 ===== -->
+  <div class="station-view" id="station3">
+    <div class="station-view-inner">
+      <button class="back-btn" onclick="backToLaufzettel()">&larr; Zuruck zum Laufzettel</button>
+      <img src="img/station3.jpg" alt="Station 3: Was passiert in deinem Korper?" class="station-image">
+      <div class="question-section s3">
+        <h3><span class="q-icon s3">3</span> Deine Aufgabe</h3>
+        <p class="question-label">Nenne drei Organe und beschreibe kurz, was Rauchen dort anrichtet:</p>
+        <p class="step-label">1.</p>
+        <input type="text" class="question-input" id="s3_organ1" placeholder="Organ + was passiert..." oninput="saveAll()">
+        <p class="step-label">2.</p>
+        <input type="text" class="question-input" id="s3_organ2" placeholder="Organ + was passiert..." oninput="saveAll()">
+        <p class="step-label">3.</p>
+        <input type="text" class="question-input" id="s3_organ3" placeholder="Organ + was passiert..." oninput="saveAll()">
+        <button class="btn btn-done s3" onclick="completeStation(3)">Station 3 abschliessen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== STATION 4 ===== -->
+  <div class="station-view" id="station4">
+    <div class="station-view-inner">
+      <button class="back-btn" onclick="backToLaufzettel()">&larr; Zuruck zum Laufzettel</button>
+      <img src="img/station4.jpg" alt="Station 4: Shisha und Vape: Alles easy?" class="station-image">
+      <div class="question-section s4">
+        <h3><span class="q-icon s4">4</span> Deine Aufgabe</h3>
+        <p class="question-label">Wahle einen Mythos von der Infokarte und widerlege ihn mit eigenen Worten:</p>
+        <textarea class="question-input" id="s4_mythos" placeholder="Welchen Mythos hast du gewahlt und warum stimmt er nicht?" oninput="saveAll()" style="min-height:100px;"></textarea>
+        <button class="btn btn-done s4" onclick="completeStation(4)">Station 4 abschliessen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== STATION 5 ===== -->
+  <div class="station-view" id="station5">
+    <div class="station-view-inner">
+      <button class="back-btn" onclick="backToLaufzettel()">&larr; Zuruck zum Laufzettel</button>
+      <img src="img/station5.jpg" alt="Station 5: Rauchen in Zahlen" class="station-image">
+      <div class="question-section s5">
+        <h3><span class="q-icon s5">5</span> Deine Aufgabe</h3>
+        <p class="question-label">Wie viel Prozent der 12- bis 17-Jahrigen rauchen?</p>
+        <input type="text" class="question-input" id="s5_prozent" placeholder="Deine Antwort..." oninput="saveAll()">
+        <p class="question-label">Welche Zahl hat dich am meisten uberrascht und warum?</p>
+        <textarea class="question-input" id="s5_ueberrascht" placeholder="Schreib hier deine Antwort..." oninput="saveAll()" style="min-height:80px;"></textarea>
+        <button class="btn btn-done s5" onclick="completeStation(5)">Station 5 abschliessen</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Print View -->
+<div class="print-view" id="printView">
+  <h1>Stationenlernen: Rauchen</h1>
+  <p class="print-meta">Natur und Technik, 7. Klasse</p>
+  <div id="printContent"></div>
+</div>
+
+<script>
+const STORAGE_KEY = 'stationenlernen-rauchen';
+
+const state = {
+  name: '',
+  klasse: '',
+  completed: [false, false, false, false, false],
+  answers: {}
+};
+
+function loadState() {
+  const saved = localStorage.getItem(STORAGE_KEY);
+  if (saved) {
+    Object.assign(state, JSON.parse(saved));
+    return true;
+  }
+  return false;
+}
+
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+const FIELDS = [
+  's1_formaldehyd', 's1_benzol', 's1_blausaure', 's1_kohlenmonoxid', 's1_cadmium',
+  's2_step1', 's2_step2', 's2_step3',
+  's3_organ1', 's3_organ2', 's3_organ3',
+  's4_mythos',
+  's5_prozent', 's5_ueberrascht',
+  'abschlussAnswer'
+];
+
+function saveAll() {
+  FIELDS.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) state.answers[id] = el.value;
+  });
+  saveState();
+}
+
+function restoreAnswers() {
+  FIELDS.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = state.answers[id] || '';
+  });
+}
+
+function updateUI() {
+  document.getElementById('headerName').textContent = state.name + ' | ' + state.klasse;
+  for (let i = 1; i <= 5; i++) {
+    const s = document.getElementById('status' + i);
+    const c = document.getElementById('card' + i);
+    const p = document.getElementById('prog' + i);
+    if (state.completed[i - 1]) {
+      s.className = 'station-status done';
+      s.innerHTML = '&#10003;';
+      c.classList.add('completed');
+      p.classList.add('done-' + i);
+    } else {
+      s.className = 'station-status pending';
+      s.innerHTML = '';
+      c.classList.remove('completed');
+      p.classList.remove('done-' + i);
+    }
+  }
+}
+
+function startApp() {
+  const name = document.getElementById('inputName').value.trim();
+  const klasse = document.getElementById('inputKlasse').value.trim();
+  if (!name) {
+    document.getElementById('inputName').focus();
+    document.getElementById('inputName').style.borderColor = 'var(--red)';
+    return;
+  }
+  state.name = name;
+  state.klasse = klasse;
+  saveState();
+  document.getElementById('startScreen').classList.add('hidden');
+  document.getElementById('app').classList.add('active');
+  updateUI();
+  restoreAnswers();
+}
+
+function openStation(n) {
+  document.getElementById('viewLaufzettel').classList.remove('active');
+  document.getElementById('station' + n).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function backToLaufzettel() {
+  for (let i = 1; i <= 5; i++) document.getElementById('station' + i).classList.remove('active');
+  document.getElementById('viewLaufzettel').classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function completeStation(n) {
+  saveAll();
+  state.completed[n - 1] = true;
+  saveState();
+  updateUI();
+  backToLaufzettel();
+}
+
+function exportPrint() {
+  const c = document.getElementById('printContent');
+  const a = state.answers;
+  let h = '<p><strong>Name:</strong> ' + state.name + ' &nbsp; <strong>Klasse:</strong> ' + state.klasse + ' &nbsp; <strong>Datum:</strong> ' + new Date().toLocaleDateString('de-DE') + '</p>';
+
+  const stations = [
+    { title: 'Station 1: Was rauchst du eigentlich mit?', color: '#C62828', items: [['Formaldehyd', a.s1_formaldehyd], ['Benzol', a.s1_benzol], ['Blausaure', a.s1_blausaure], ['Kohlenmonoxid', a.s1_kohlenmonoxid], ['Cadmium', a.s1_cadmium]] },
+    { title: 'Station 2: So kapert Nikotin dein Gehirn', color: '#1565C0', items: [['Schritt 1', a.s2_step1], ['Schritt 2', a.s2_step2], ['Schritt 3', a.s2_step3]] },
+    { title: 'Station 3: Was passiert in deinem Korper?', color: '#2E7D32', items: [['Organ 1', a.s3_organ1], ['Organ 2', a.s3_organ2], ['Organ 3', a.s3_organ3]] },
+    { title: 'Station 4: Shisha & Vape: Alles easy?', color: '#E65100', items: [['Mythos widerlegt', a.s4_mythos]] },
+    { title: 'Station 5: Rauchen in Zahlen', color: '#6A1B9A', items: [['Prozent 12-17-Jahrige', a.s5_prozent], ['Uberraschende Zahl', a.s5_ueberrascht]] }
+  ];
+
+  stations.forEach((s, i) => {
+    h += '<div class="print-station"><h3 style="background:' + s.color + '">' + s.title + (state.completed[i] ? ' &#10003;' : '') + '</h3>';
+    s.items.forEach(([l, v]) => { h += '<div class="answer"><span class="answer-label">' + l + ':</span> ' + (v || '(nicht ausgefullt)') + '</div>'; });
+    h += '</div>';
+  });
+
+  h += '<div class="print-station"><h3 style="background:#333">Abschluss</h3><div class="answer"><span class="answer-label">Was hat dich am meisten uberrascht?</span> ' + (a.abschlussAnswer || '(nicht ausgefullt)') + '</div></div>';
+  c.innerHTML = h;
+  window.print();
+}
+
+// Init
+if (loadState() && state.name) {
+  document.getElementById('startScreen').classList.add('hidden');
+  document.getElementById('app').classList.add('active');
+  updateUI();
+  restoreAnswers();
+}
+</script>
+</body>
+</html>
